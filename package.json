@@ -2,7 +2,7 @@
   "name": "upload-server",
   "version": "1.0.0",
   "type": "module",
-  "description": "",
+  "description": "Image upload API with Fastify, Drizzle and Cloudflare R2",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch --env-file .env src/infra/http/server.ts",
@@ -20,7 +20,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.716.0",
     "@aws-sdk/lib-storage": "^3.716.0",
