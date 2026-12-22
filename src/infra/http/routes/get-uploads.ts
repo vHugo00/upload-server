@@ -14,8 +14,8 @@ export const getUploadsRoute: FastifyPluginAsyncZod = async server => {
           searchQuery: z.string().optional(),
           sortBy: z.enum(['createdAt']).optional(),
           sortDirection: z.enum(['asc', 'desc']).optional(),
-          page: z.coerce.number().optional().default(1),
-          pageSize: z.coerce.number().optional().default(20),
+          page: z.coerce.number().int().min(1).optional().default(1),
+          pageSize: z.coerce.number().int().min(1).optional().default(20),
         }),
         response: {
           200: z.object({

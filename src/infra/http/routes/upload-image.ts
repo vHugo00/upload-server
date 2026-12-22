@@ -3,6 +3,8 @@ import { isRight, unwrapEither } from '@/infra/shared/either'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
 
+const MAX_FILE_SIZE_IN_BYTES = 1024 * 1024 * 10 // 10mb
+
 export const uploadImageRoute: FastifyPluginAsyncZod = async server => {
   server.post(
     '/uploads',
@@ -12,7 +14,7 @@ export const uploadImageRoute: FastifyPluginAsyncZod = async server => {
         tags: ['uploads'],
         consumes: ['multipart/form-data'],
         response: {
-          201: z.null().describe('Image uploaded'),
+          201: z.object({ url: z.string() }).describe('Image uploaded'),
           400: z.object({ message: z.string() }),
         },
       },
@@ -20,7 +22,7 @@ export const uploadImageRoute: FastifyPluginAsyncZod = async server => {
     async (request, reply) => {
       const uploadedFile = await request.file({
         limits: {
-          fieldSize: 1024 * 1024 * 2, // 2mb
+          fileSize: MAX_FILE_SIZE_IN_BYTES,
         },
       })
 
@@ -34,20 +36,17 @@ export const uploadImageRoute: FastifyPluginAsyncZod = async server => {
         contentStream: uploadedFile.file,
       })
 
-      if (uploadedFile.file.truncated) {
-        return reply.status(400).send({ message: 'File size limit reached.' })
-      }
-
       if (isRight(result)) {
-        console.log(unwrapEither(result))
+        const { url } = unwrapEither(result)
 
-        return reply.status(201).send()
+        return reply.status(201).send({ url })
       }
 
       const error = unwrapEither(result)
 
       switch (error.constructor.name) {
         case 'InvalidFileFormat':
+        case 'FileSizeLimitReached':
           return reply.status(400).send({ message: error.message })
       }
     }
