@@ -1,7 +1,7 @@
-import { exportUploads } from '@/app/functions/export-uploads'
-import { unwrapEither } from '@/infra/shared/either'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
+import { exportUploads } from '@/app/functions/export-uploads'
+import { unwrapEither } from '@/infra/shared/either'
 
 export const exportUploadsRoute: FastifyPluginAsyncZod = async server => {
   server.post(

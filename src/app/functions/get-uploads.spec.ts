@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import dayjs from 'dayjs'
+import { describe, expect, it } from 'vitest'
 import { getUploads } from '@/app/functions/get-uploads'
 import { isRight, unwrapEither } from '@/infra/shared/either'
 import { makeUpload } from '@/test/factories/make-upload'
-import dayjs from 'dayjs'
-import { describe, expect, it } from 'vitest'
 
 describe('get uploads', () => {
   it('should be able to get the uploads', async () => {

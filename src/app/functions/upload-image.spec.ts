@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import { eq } from 'drizzle-orm'
+import { describe, expect, it, vi } from 'vitest'
 import { FileSizeLimitReached } from '@/app/functions/errors/file-size-limit-reached'
 import { InvalidFileFormat } from '@/app/functions/errors/invalid-file-format'
 import { uploadImage } from '@/app/functions/upload-image'
@@ -7,27 +9,23 @@ import { db } from '@/infra/db'
 import { schema } from '@/infra/db/schemas'
 import { isLeft, isRight, unwrapEither } from '@/infra/shared/either'
 import { deleteFileFromStorage } from '@/infra/storage/delete-file-from-storage'
-import { eq } from 'drizzle-orm'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/infra/storage/upload-file-to-storage', () => {
+  return {
+    uploadFileToStorage: vi.fn().mockImplementation(() => {
+      return {
+        key: `${randomUUID()}.jpg`,
+        url: 'https://storage.com/image.jpg',
+      }
+    }),
+  }
+})
+
+vi.mock('@/infra/storage/delete-file-from-storage', () => {
+  return { deleteFileFromStorage: vi.fn() }
+})
 
 describe('upload image', () => {
-  beforeAll(() => {
-    vi.mock('@/infra/storage/upload-file-to-storage', () => {
-      return {
-        uploadFileToStorage: vi.fn().mockImplementation(() => {
-          return {
-            key: `${randomUUID()}.jpg`,
-            url: 'https://storage.com/image.jpg',
-          }
-        }),
-      }
-    })
-
-    vi.mock('@/infra/storage/delete-file-from-storage', () => {
-      return { deleteFileFromStorage: vi.fn() }
-    })
-  })
-
   it('should be able to upload an image', async () => {
     const fileName = `${randomUUID()}.jpg`
 

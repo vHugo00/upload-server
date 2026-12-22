@@ -1,9 +1,9 @@
-import { uploadImage } from '@/app/functions/upload-image'
-import { isRight, unwrapEither } from '@/infra/shared/either'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
+import { uploadImage } from '@/app/functions/upload-image'
+import { isRight, unwrapEither } from '@/infra/shared/either'
 
-const MAX_FILE_SIZE_IN_BYTES = 1024 * 1024 * 10 // 10mb
+const MAX_FILE_SIZE_IN_BYTES = 1024 * 1024 * 10
 
 export const uploadImageRoute: FastifyPluginAsyncZod = async server => {
   server.post(

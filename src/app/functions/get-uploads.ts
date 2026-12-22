@@ -1,8 +1,8 @@
+import { asc, count, desc, ilike } from 'drizzle-orm'
+import { z } from 'zod'
 import { db } from '@/infra/db'
 import { schema } from '@/infra/db/schemas'
 import { type Either, makeRight } from '@/infra/shared/either'
-import { asc, count, desc, ilike } from 'drizzle-orm'
-import { z } from 'zod'
 
 const getUploadsInput = z.object({
   searchQuery: z.string().optional(),

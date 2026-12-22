@@ -1,10 +1,10 @@
 import { Readable } from 'node:stream'
+import { z } from 'zod'
 import { db } from '@/infra/db'
 import { schema } from '@/infra/db/schemas'
 import { type Either, makeLeft, makeRight } from '@/infra/shared/either'
 import { deleteFileFromStorage } from '@/infra/storage/delete-file-from-storage'
 import { uploadFileToStorage } from '@/infra/storage/upload-file-to-storage'
-import { z } from 'zod'
 import { FileSizeLimitReached } from './errors/file-size-limit-reached'
 import { InvalidFileFormat } from './errors/invalid-file-format'
 
@@ -20,9 +20,7 @@ const allowedMimeTypes = ['image/jpg', 'image/jpeg', 'image/png', 'image/webp']
 
 export async function uploadImage(
   input: UploadImageInput
-): Promise<
-  Either<InvalidFileFormat | FileSizeLimitReached, { url: string }>
-> {
+): Promise<Either<InvalidFileFormat | FileSizeLimitReached, { url: string }>> {
   const { contentStream, contentType, fileName } = uploadImageInput.parse(input)
 
   if (!allowedMimeTypes.includes(contentType)) {
@@ -36,8 +34,6 @@ export async function uploadImage(
     contentStream,
   })
 
-  // O multipart só marca `truncated` depois que a stream foi toda consumida,
-  // então o arquivo cortado já está no storage e precisa ser removido.
   if ('truncated' in contentStream && contentStream.truncated) {
     await deleteFileFromStorage(key)
 

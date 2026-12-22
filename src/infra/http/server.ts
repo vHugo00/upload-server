@@ -1,8 +1,3 @@
-import { env } from '@/env'
-import { exportUploadsRoute } from '@/infra/http/routes/export-uploads'
-import { getUploadsRoute } from '@/infra/http/routes/get-uploads'
-import { uploadImageRoute } from '@/infra/http/routes/upload-image'
-import { transformSwaggerSchema } from '@/infra/http/transform-swagger-schema'
 import { fastifyCors } from '@fastify/cors'
 import { fastifyMultipart } from '@fastify/multipart'
 import { fastifySwagger } from '@fastify/swagger'
@@ -13,13 +8,18 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod'
+import { env } from '@/env'
+import { exportUploadsRoute } from '@/infra/http/routes/export-uploads'
+import { getUploadsRoute } from '@/infra/http/routes/get-uploads'
+import { uploadImageRoute } from '@/infra/http/routes/upload-image'
+import { transformSwaggerSchema } from '@/infra/http/transform-swagger-schema'
 
 const server = fastify()
 
 server.setValidatorCompiler(validatorCompiler)
 server.setSerializerCompiler(serializerCompiler)
 
-server.setErrorHandler<FastifyError>((error, request, reply) => {
+server.setErrorHandler<FastifyError>((error, _request, reply) => {
   if (hasZodFastifySchemaValidationErrors(error)) {
     return reply.status(400).send({
       message: 'Validation error',
@@ -30,8 +30,6 @@ server.setErrorHandler<FastifyError>((error, request, reply) => {
   if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500) {
     return reply.status(error.statusCode).send({ message: error.message })
   }
-
-  // Envia o erro p/ alguma ferramenta de observabilidade (Sentry/DataDog/Grafana/OTel)
 
   console.error(error)
 
@@ -59,6 +57,6 @@ server.register(uploadImageRoute)
 server.register(getUploadsRoute)
 server.register(exportUploadsRoute)
 
-server.listen({ port: 3333, host: '0.0.0.0' }).then(() => {
+server.listen({ port: env.PORT, host: '0.0.0.0' }).then(() => {
   console.log('HTTP Server running!!!')
 })

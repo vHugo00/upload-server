@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { basename, extname } from 'node:path'
 import { Readable } from 'node:stream'
-import { env } from '@/env'
 import { Upload } from '@aws-sdk/lib-storage'
 import { z } from 'zod'
+import { env } from '@/env'
 import { r2 } from './client'
 
 const uploadFileToStorageInput = z.object({
@@ -20,7 +20,7 @@ export async function uploadFileToStorage(input: UploadFileToStorageInput) {
     uploadFileToStorageInput.parse(input)
 
   const fileExtension = extname(fileName)
-  const fileNameWithoutExtension = basename(fileName)
+  const fileNameWithoutExtension = basename(fileName, fileExtension)
   const sanitizedFileName = fileNameWithoutExtension.replace(
     /[^a-zA-Z0-9]/g,
     ''
